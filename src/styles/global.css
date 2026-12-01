@@ -1,0 +1,339 @@
+/* ============================================================
+   NEXORA — global design system
+   Reference: Braun instrument faces + NASA console legend strips
+   Kept in the `components` layer so Tailwind utilities can override it.
+   ============================================================ */
+
+@layer components {
+
+:root {
+  /* surface stack (dark = default) */
+  --c-surface: #080b16;
+  --c-bay: #0d1222;
+  --c-plate: #121a2b;
+  --c-plate-2: #16203340;
+  --c-hair: rgba(148, 163, 184, 0.16);
+  --c-hair-strong: rgba(148, 163, 184, 0.28);
+  --c-ink: #f8fafc;
+  --c-mute: #94a3b8;
+  --c-mute-2: #7e8ca6; /* ≥4.9:1 on the card surface */
+
+  /* signal lamps */
+  --c-ok: #10b981;
+  --c-warn: #f59e0b;
+  --c-fault: #ef4444;
+  --c-signal: #22d3ee;
+
+  /* accent (runtime-swappable) */
+  --c-accent: #8b5cf6;
+  --c-accent-2: #6366f1;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+  --accent-glow: rgba(139, 92, 246, 0.4);
+
+  --plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -32px rgba(0, 0, 0, 1);
+  --plate-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 44px -28px rgba(0, 0, 0, 1);
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --backdrop: rgba(4, 6, 13, 0.72);
+}
+
+html[data-theme="light"] {
+  --c-surface: #eef1f7;
+  --c-bay: #f7f9fc;
+  --c-plate: #ffffff;
+  --c-plate-2: #f1f5f9;
+  --c-hair: rgba(15, 23, 42, 0.1);
+  --c-hair-strong: rgba(15, 23, 42, 0.2);
+  --c-ink: #0b1220;
+  --c-mute: #56617a;
+  --c-mute-2: #5d6980; /* ≥5:1 on white */
+  --plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 28px -24px rgba(15, 23, 42, 0.55);
+  --plate-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 1), 0 18px 34px -22px rgba(15, 23, 42, 0.6);
+  --grid-line: rgba(15, 23, 42, 0.05);
+  --backdrop: rgba(238, 241, 247, 0.78);
+}
+
+@theme inline {
+  --color-surface: var(--c-surface);
+  --color-bay: var(--c-bay);
+  --color-plate: var(--c-plate);
+  --color-hair: var(--c-hair);
+  --color-hair-strong: var(--c-hair-strong);
+  --color-ink: var(--c-ink);
+  --color-mute: var(--c-mute);
+  --color-mute2: var(--c-mute-2);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-fault: var(--c-fault);
+  --color-signal: var(--c-signal);
+  --color-accent: var(--c-accent);
+  --color-accent2: var(--c-accent-2);
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-glow);
+  color: #fff;
+}
+
+/* --- console background: grid + light bleed + machined plate photo --- */
+.nx-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: nx-drift 90s linear infinite;
+}
+.nx-bg::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(46% 38% at 18% 8%, var(--accent-soft), transparent 70%),
+    radial-gradient(40% 34% at 92% 84%, rgba(34, 211, 238, 0.13), transparent 72%);
+}
+.nx-photo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 15%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 15%, transparent 78%);
+}
+html[data-theme="light"] .nx-photo {
+  opacity: 0.06;
+}
+
+@keyframes nx-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 64px 64px, 64px 64px;
+  }
+}
+
+/* --- typography helpers --- */
+.legend {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-mute-2);
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* --- hairline seams (console plate edges) --- */
+.seam-t {
+  border-top: 1px solid var(--c-hair);
+}
+.seam-b {
+  border-bottom: 1px solid var(--c-hair);
+}
+.seam-r {
+  border-right: 1px solid var(--c-hair);
+}
+.seam-l {
+  border-left: 1px solid var(--c-hair);
+}
+
+/* --- focus visibility (accessibility) --- */
+:focus-visible {
+  outline: 2px solid var(--c-signal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+button,
+a,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* --- scrollbars --- */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-hair-strong) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--c-hair-strong);
+  border-radius: 99px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --- motion --- */
+@keyframes nx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nx-ping {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes nx-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes nx-sweep {
+  from {
+    stroke-dashoffset: var(--dash-total);
+  }
+}
+@keyframes nx-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.anim-rise {
+  animation: nx-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-fade {
+  animation: nx-fade 0.3s ease both;
+}
+.stagger > * {
+  animation: nx-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stagger > *:nth-child(1) {
+  animation-delay: 0.02s;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 0.17s;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 0.22s;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 0.27s;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 0.32s;
+}
+.stagger > *:nth-child(8) {
+  animation-delay: 0.37s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Arabic typography — applied only when lang="ar".
+   Latin words, numerals and the clock keep IBM Plex Mono so
+   tabular figures stay aligned; everything else uses Cairo.
+   ============================================================ */
+html[lang="ar"] body {
+  font-family: "Cairo", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.7;
+}
+html[lang="ar"] .display {
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: normal;
+}
+html[lang="ar"] .legend,
+html[lang="ar"] .tag {
+  font-family: "Cairo", "IBM Plex Sans", sans-serif;
+  letter-spacing: normal;
+}
+html[lang="ar"] .num,
+html[lang="ar"] .kbd {
+  font-family: "IBM Plex Mono", "Cairo", ui-monospace, monospace;
+}
+html[lang="ar"] .recharts-text,
+html[lang="ar"] .recharts-legend-item-text,
+html[lang="ar"] .recharts-tooltip-label,
+html[lang="ar"] .recharts-tooltip-item {
+  font-family: "Cairo", "IBM Plex Sans", sans-serif;
+}
+/* Arabic script must not be letter-spaced — the letters are joined */
+html[lang="ar"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+html[lang="ar"] .bubble-user,
+html[lang="ar"] .bubble-ai {
+  line-height: 1.75;
+}
+
+} /* end @layer components */
